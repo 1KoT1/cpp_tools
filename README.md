@@ -52,6 +52,7 @@ Create header and source files for a C++ class. Aborts if either target file alr
 2. Run `:CppToolsCreateClass` (see [Keymap](#keymap) below—using a mapping is strongly recommended).
 3. On success the line is removed from the buffer (and saved when the buffer has a file name and is modifiable).
 4. The `.cpp` file is written first, then the `.h` file is created and opened.
+5. If the project uses CMake (`CMakeLists.txt` in the project root) and `g:cpp_tools_create_class_update_cmake` is enabled, the created `.cpp` is added to a cmake target (see [CMake integration](#cmake-integration)).
 
 | Part | Description |
 |------|-------------|
@@ -98,6 +99,43 @@ Each option may be a `Funcref` or a `String` naming a callable (autoload functio
 | `g:cpp_tools_create_class_source_path` | Source path | `'cpp_tools#SourcePath'` |
 | `g:cpp_tools_create_class_fill_source` | Write `.cpp` | `'cpp_tools#FillSource'` |
 | `g:cpp_tools_create_class_fill_header` | Write `.h` (UltiSnips `cla` by default) | `'cpp_tools#FillHeader'` |
+| `g:cpp_tools_create_class_update_cmake` | Add `.cpp` to a cmake target after creation | `1` |
+| `g:cpp_tools_cmake_build_dir` | CMake build directory | `'cpp_tools#cmake#BuildDir'` |
+
+### CMake integration
+
+When `g:cpp_tools_create_class_update_cmake` is non-zero and `CMakeLists.txt` exists in the project root:
+
+1. After both `.h` and `.cpp` are created, the plugin finds a configured cmake build directory (cached per session).
+2. It runs `cmake --build <dir> --target help` to list targets.
+3. Utility targets (`all`, `clean`, `install`, …) and intermediate file targets (`.o`, `.i`, `.s`, …) are filtered out.
+4. If several targets remain, you pick one via `inputlist`; a single target is used automatically.
+5. The plugin finds the target in `CMakeLists.txt` and appends the `.cpp` path (relative to that file).
+
+The default build-directory search looks for `CMakeCache.txt` in direct subdirectories of the project root and its parent directory (`build/`, `cmake-build-*`, etc.). Override with `g:cpp_tools_cmake_build_dir`.
+
+If cmake integration fails (no build dir, no targets, user cancelled selection), a warning is shown and the created files are kept.
+
+Limitations:
+
+- Requires an already configured cmake build directory.
+- Supports `add_executable`, `add_library`, `target_sources`, and `set(SRC …)` used from those commands.
+- Does not handle `file(GLOB …)` or other generated source lists.
+
+Disable cmake step:
+
+```vim
+let g:cpp_tools_create_class_update_cmake = 0
+```
+
+Custom build directory:
+
+```vim
+function! MyCmakeBuildDir(root)
+  return a:root . '/../build'
+endfunction
+let g:cpp_tools_cmake_build_dir = 'MyCmakeBuildDir'
+```
 
 Fixed project root:
 

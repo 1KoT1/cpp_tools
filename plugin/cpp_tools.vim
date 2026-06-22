@@ -51,6 +51,26 @@ endif
 if !exists('g:cpp_tools_create_class_fill_header')
 	let g:cpp_tools_create_class_fill_header = 'cpp_tools#FillHeader'
 endif
+" g:cpp_tools_create_class_update_cmake {{{1
+" Type: |Number|
+" Default: 1
+"     When non-zero, add the created .cpp file to a cmake target after
+"     both .h and .cpp files are created.
+" }}}
+if !exists('g:cpp_tools_create_class_update_cmake')
+	let g:cpp_tools_create_class_update_cmake = 1
+endif
+" g:cpp_tools_cmake_build_dir {{{1
+" Type: |Funcref| or |String|
+" Default: 'cpp_tools#cmake#BuildDir'
+"     Callable that returns the cmake build directory.  Called with
+"     [{root}].  Result is cached per project root for the session.
+"     See |cpp_tools#cmake#BuildDir()| (the default) for a reference
+"     implementation.
+" }}}
+if !exists('g:cpp_tools_cmake_build_dir')
+	let g:cpp_tools_cmake_build_dir = 'cpp_tools#cmake#BuildDir'
+endif
 
 " :CppToolsCreateClass {{{1
 " :CppToolsCreateClass
@@ -82,6 +102,8 @@ endif
 "   |g:cpp_tools_create_class_fill_header|  — a name of a function which initial a .h file content
 "   |g:cpp_tools_create_class_fill_source|  — a name of a function which initial a .cpp file content
 "   |g:cpp_tools_project_root| — a name of a function which return a project root directory
+"   |g:cpp_tools_create_class_update_cmake| — when non-zero, add .cpp to a cmake target
+"   |g:cpp_tools_cmake_build_dir| — a name of a function which return cmake build directory
 " Aborts with an error if either target file already exists.
 "
 " }}}

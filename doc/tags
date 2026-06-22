@@ -5,6 +5,10 @@ cpp_tools#FillHeader()	cpp_tools.txt	/*cpp_tools#FillHeader()*
 cpp_tools#FillSource()	cpp_tools.txt	/*cpp_tools#FillSource()*
 cpp_tools#HeaderPath()	cpp_tools.txt	/*cpp_tools#HeaderPath()*
 cpp_tools#SourcePath()	cpp_tools.txt	/*cpp_tools#SourcePath()*
+cpp_tools#cmake#AddCppToProject()	cpp_tools.txt	/*cpp_tools#cmake#AddCppToProject()*
+cpp_tools#cmake#BuildDir()	cpp_tools.txt	/*cpp_tools#cmake#BuildDir()*
+cpp_tools#cmake#GetBuildDir()	cpp_tools.txt	/*cpp_tools#cmake#GetBuildDir()*
+cpp_tools-cmake	cpp_tools.txt	/*cpp_tools-cmake*
 cpp_tools-commands	cpp_tools.txt	/*cpp_tools-commands*
 cpp_tools-contents	cpp_tools.txt	/*cpp_tools-contents*
 cpp_tools-customization	cpp_tools.txt	/*cpp_tools-customization*
@@ -14,8 +18,10 @@ cpp_tools-introduction	cpp_tools.txt	/*cpp_tools-introduction*
 cpp_tools-options	cpp_tools.txt	/*cpp_tools-options*
 cpp_tools-usage	cpp_tools.txt	/*cpp_tools-usage*
 cpp_tools.txt	cpp_tools.txt	/*cpp_tools.txt*
+g:cpp_tools_cmake_build_dir	cpp_tools.txt	/*g:cpp_tools_cmake_build_dir*
 g:cpp_tools_create_class_fill_header	cpp_tools.txt	/*g:cpp_tools_create_class_fill_header*
 g:cpp_tools_create_class_fill_source	cpp_tools.txt	/*g:cpp_tools_create_class_fill_source*
 g:cpp_tools_create_class_header_path	cpp_tools.txt	/*g:cpp_tools_create_class_header_path*
 g:cpp_tools_create_class_source_path	cpp_tools.txt	/*g:cpp_tools_create_class_source_path*
+g:cpp_tools_create_class_update_cmake	cpp_tools.txt	/*g:cpp_tools_create_class_update_cmake*
 g:cpp_tools_project_root	cpp_tools.txt	/*g:cpp_tools_project_root*

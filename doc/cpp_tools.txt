@@ -65,6 +65,9 @@ USAGE                                                         *cpp_tools-usage*
    when it has a file name and is |modifiable|).
 4. The .cpp file is written first, then the .h file is created and opened.
    If the header buffer was not already open, it is opened at the end.
+5. When |g:cpp_tools_create_class_update_cmake| is enabled and the project
+   uses CMake, the created .cpp file is added to a cmake target (see
+   |cpp_tools-cmake|).
 
 Example line in a scratch buffer or TODO file: >
 
@@ -103,6 +106,11 @@ COMMANDS                                                   *cpp_tools-commands*
 
         Behavior is configurable via |cpp_tools-options|.  Aborts with an
         error if either target file already exists.
+
+        When |g:cpp_tools_create_class_update_cmake| is enabled and
+        |CMakeLists.txt| exists in the project root, the created .cpp file
+        is added to a cmake target after both files are created.  See
+        |cpp_tools-cmake|.
 
 ==============================================================================
 FUNCTIONS                                                 *cpp_tools-functions*
@@ -148,6 +156,49 @@ cpp_tools#FillHeader({path}, {namespaces}, {class_name})
         Requires UltiSnips (or compatible snippet named "cla").
         {class_name} is unused by the default implementation.
 
+CMake helpers (`autoload/cpp_tools/cmake.vim`)~
+
+                                              *cpp_tools#cmake#BuildDir()*
+cpp_tools#cmake#BuildDir({root})
+        Default cmake build-directory finder.  Looks for |CMakeCache.txt|
+        in direct subdirectories of {root} and of its parent directory.
+        Prefers {root}/build/ when present.
+
+                                              *cpp_tools#cmake#GetBuildDir()*
+cpp_tools#cmake#GetBuildDir({root})
+        Returns the cmake build directory for {root}, using a session cache.
+        Calls |g:cpp_tools_cmake_build_dir| on cache miss.
+
+                                         *cpp_tools#cmake#AddCppToProject()*
+cpp_tools#cmake#AddCppToProject({root}, {cpp_path})
+        List cmake targets, optionally ask the user to pick one, and append
+        {cpp_path} to the matching target in |CMakeLists.txt|.  Warnings on
+        failure; does not throw.
+
+==============================================================================
+CMAKE INTEGRATION                                             *cpp_tools-cmake*
+
+When |g:cpp_tools_create_class_update_cmake| is non-zero (default) and
+|CMakeLists.txt| exists in the project root, |cpp_tools#CreateClass()|
+updates CMake after both the .h and .cpp files are created:
+
+1. Find a configured cmake build directory (|cpp_tools#cmake#GetBuildDir()|).
+2. Run `cmake --build <dir> --target help` to list targets.
+3. Filter out utility targets and intermediate file targets (.o, .i, .s, …).
+4. If multiple targets remain, show |inputlist|; a single target is chosen
+   automatically.
+5. Find the target in |CMakeLists.txt| and append the .cpp path relative to
+   that file.
+
+Failures are reported as warnings; created files are not removed.
+
+Limitations~
+
+- Requires an already configured cmake build directory.
+- Supports |add_executable|, |add_library|, |target_sources|, and |set()|
+  source lists referenced from those commands.
+- Does not handle |file(GLOB …)| or other generated source lists.
+
 ==============================================================================
 OPTIONS                                                     *cpp_tools-options*
 
@@ -190,6 +241,21 @@ g:cpp_tools_create_class_fill_header
         Called with `[{path}, {namespaces}, {class_name}]`.
         Default: `'cpp_tools#FillHeader'` (|cpp_tools#FillHeader()|).
 
+Create-class cmake integration~
+
+                               *g:cpp_tools_create_class_update_cmake*
+g:cpp_tools_create_class_update_cmake
+        When non-zero, add the created .cpp file to a cmake target after
+        both .h and .cpp are created.
+        Default: `1`.
+
+                                              *g:cpp_tools_cmake_build_dir*
+g:cpp_tools_cmake_build_dir
+        Callable that returns the cmake build directory.
+        Called with `[{root}]`.  Result is cached per project root for the
+        session.
+        Default: `'cpp_tools#cmake#BuildDir'` (|cpp_tools#cmake#BuildDir()|).
+
 ==============================================================================
 CUSTOMIZATION                                       *cpp_tools-customization*
 
@@ -211,6 +277,17 @@ Plain header without UltiSnips: >
       execute 'edit' fnameescape(a:path)
     endfunction
     let g:cpp_tools_create_class_fill_header = 'MyFillHeader'
+
+Disable cmake integration: >
+
+    let g:cpp_tools_create_class_update_cmake = 0
+
+Custom cmake build directory: >
+
+    function! MyCmakeBuildDir(root)
+      return a:root . '/../build'
+    endfunction
+    let g:cpp_tools_cmake_build_dir = 'MyCmakeBuildDir'
 
 Set options before the plugin loads, or in your vimrc after `packadd`.
 
