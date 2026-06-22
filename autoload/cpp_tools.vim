@@ -27,7 +27,7 @@ function! s:ParseCreateLine(line) abort
 	return [l:namespaces, l:class_name]
 endfunction
 
-function! s:CallConfigured(func_ref, args) abort
+function! cpp_tools#CallConfigured(func_ref, args) abort
 	if type(a:func_ref) == v:t_func
 		return call(a:func_ref, a:args)
 	endif
@@ -179,12 +179,12 @@ function! cpp_tools#CreateClass() abort
 		if bufname('%') !=# '' && &modifiable
 			silent update
 		endif
-		let l:root = s:CallConfigured(g:cpp_tools_project_root, [])
+		let l:root = cpp_tools#CallConfigured(g:cpp_tools_project_root, [])
 
-		let l:header_path = s:CallConfigured(
+		let l:header_path = cpp_tools#CallConfigured(
 					\ g:cpp_tools_create_class_header_path,
 					\ [l:root, l:namespaces, l:class_name])
-		let l:source_path = s:CallConfigured(
+		let l:source_path = cpp_tools#CallConfigured(
 					\ g:cpp_tools_create_class_source_path,
 					\ [l:root, l:namespaces, l:class_name])
 
@@ -202,12 +202,12 @@ function! cpp_tools#CreateClass() abort
 		call mkdir(fnamemodify(l:header_path, ':h'), 'p')
 		call mkdir(fnamemodify(l:source_path, ':h'), 'p')
 
-		call s:CallConfigured(
+		call cpp_tools#CallConfigured(
 					\ g:cpp_tools_create_class_fill_source,
 					\ [l:source_path, l:namespaces, l:class_name])
 		echom 'Created ' . l:source_path
 
-		call s:CallConfigured(
+		call cpp_tools#CallConfigured(
 					\ g:cpp_tools_create_class_fill_header,
 					\ [l:header_path, l:namespaces, l:class_name])
 		echom 'Created ' . l:header_path

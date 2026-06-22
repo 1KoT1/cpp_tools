@@ -10,18 +10,6 @@ let s:temp_extensions = [
 			\ 'o', 'i', 's', 'obj', 'asm', 'd', 'gcno', 'gcda',
 			\ ]
 
-function! s:CallConfigured(func_ref, args) abort
-	if type(a:func_ref) == v:t_func
-		return call(a:func_ref, a:args)
-	endif
-
-	if !exists('*' . a:func_ref)
-		throw 'cpp_tools: function not found: ' . a:func_ref
-	endif
-
-	return call(function(a:func_ref), a:args)
-endfunction
-
 function! s:Warn(msg) abort
 	echohl WarningMsg
 	echom 'cpp_tools: ' . a:msg
@@ -46,7 +34,7 @@ function! cpp_tools#cmake#GetBuildDir(root) abort
 endfunction
 
 function! cpp_tools#cmake#CallBuildDir(root) abort
-	return s:CallConfigured(g:cpp_tools_cmake_build_dir, [a:root])
+	return cpp_tools#CallConfigured(g:cpp_tools_cmake_build_dir, [a:root])
 endfunction
 
 function! s:BuildDirFromCache(cache_path) abort
